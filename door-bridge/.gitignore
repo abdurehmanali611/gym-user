@@ -1,0 +1,6 @@
+bridge-state.json
+simulated-device.json
+zkteco-state.json
+hikvision-state.json
+__pycache__/
+.env
