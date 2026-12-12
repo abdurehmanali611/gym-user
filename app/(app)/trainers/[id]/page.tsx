@@ -89,7 +89,7 @@ export default function EmployeeTrainerPage() {
     const key = format(m, "yyyy-MM");
     const rows = held.filter((s) => format(parseISO(s.starts_at), "yyyy-MM") === key);
     const booked = rows.reduce((n, s) => n + s.booked_count, 0);
-    return { key, label: format(m, "MMM"), value: percent(booked, rows.reduce((n, s) => n + s.capacity, 0)), note: `${rows.length} ${rows.length === 1 ? "class" : "classes"}, ${booked} booked` };
+    return { key, label: format(m, "MMM"), value: percent(booked, rows.reduce((n, s) => n + s.capacity, 0)), note: `${rows.length} held, ${booked} booked` };
   });
 
   const figure = (n: React.ReactNode) => (classes.data ? n : "…");
@@ -132,7 +132,7 @@ export default function EmployeeTrainerPage() {
           { label: "Speciality", value: trainer.specialty || "Not set", icon: Award },
           { label: "Experience", value: years == null ? "Not set" : `${years} ${years === 1 ? "year" : "years"}`, icon: Briefcase },
           { label: "Active members", value: trainer.clients, icon: Users },
-          { label: "Classes taught", value: figure(held.length), icon: History },
+          { label: "Events & classes taught", value: figure(held.length), icon: History },
         ]}
       />
 
@@ -144,8 +144,8 @@ export default function EmployeeTrainerPage() {
           <Panel title="About" subtitle="Profile and credentials" icon={IdCard} color={WARM}>
             <TrainerAbout trainer={trainer} joined={joined} />
           </Panel>
-          <Panel title="Class turnout" subtitle="How full their classes were, last 6 months" icon={ChartColumn} color={WARM}>
-            <Records state={classes} count={months.length} icon={ChartColumn} empty="No classes yet">
+          <Panel title="Turnout" subtitle="How full their events and classes were, last 6 months" icon={ChartColumn} color={WARM}>
+            <Records state={classes} count={months.length} icon={ChartColumn} empty="No events or classes yet">
               <Columns data={months} />
               </Records>
           </Panel>
@@ -180,8 +180,8 @@ export default function EmployeeTrainerPage() {
               <DoorAttendance machineId={trainer.machine_id} noId="Edit this account under Settings, Staff, and record their biometric consent. Then enrol them on the door device with the ID it gives." />
             </Panel>
           )}
-          <Panel title="Assigned classes" subtitle="What is coming up" icon={CalendarDays} color={GREEN} aside={classes.data && <Count value={upcoming.length} label="upcoming" />}>
-            <Records state={classes} count={upcoming.length} icon={CalendarX} empty="No upcoming classes" hint="Assign this trainer to a class on the Classes page.">
+          <Panel title="Assigned events & classes" subtitle="What is coming up" icon={CalendarDays} color={GREEN} aside={classes.data && <Count value={upcoming.length} label="upcoming" />}>
+            <Records state={classes} count={upcoming.length} icon={CalendarX} empty="Nothing upcoming" hint="Assign this trainer on the Events & Classes page.">
               <Agenda rows={upcoming} />
             </Records>
           </Panel>
@@ -211,10 +211,10 @@ export default function EmployeeTrainerPage() {
 
       {/* The long record runs the full width underneath. */}
       <Panel title="Work history" subtitle="Classes already behind them" icon={History} color={GREEN} className="mt-5">
-        <Records state={classes} count={past.length} icon={History} empty="No past classes" hint="Classes this trainer has taught appear here.">
+        <Records state={classes} count={past.length} icon={History} empty="Nothing in the past" hint="Events and classes this trainer has led appear here.">
           <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
             <div className="grid grid-cols-3 content-start gap-3 lg:grid-cols-1">
-              <Figure label="Classes taught" value={held.length} />
+              <Figure label="Events & classes taught" value={held.length} />
               <Figure label="Hours on the floor" value={Math.round(hours * 10) / 10} />
               <Figure label="Cancelled" value={past.length - held.length} color={WARM} />
             </div>

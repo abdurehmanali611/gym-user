@@ -28,7 +28,7 @@ export const AUTH_BUTTON =
 const FEATURES = [
   { icon: Users, title: "Members & plans", text: "Register, renew and track every member.", tone: "bg-sky-400/15 text-sky-300 ring-sky-300/30" },
   { icon: Wallet, title: "Payments & walk-ins", text: "Approve payments and sell day passes.", tone: "bg-sky-200/15 text-sky-200 ring-sky-200/30" },
-  { icon: CalendarDays, title: "Classes & trainers", text: "Schedules, bookings and attendance.", tone: "bg-blue-400/15 text-blue-300 ring-blue-300/30" },
+  { icon: CalendarDays, title: "Events, classes & trainers", text: "Schedules, bookings and attendance.", tone: "bg-blue-400/15 text-blue-300 ring-blue-300/30" },
   { icon: DoorOpen, title: "Door access", text: "Live entries and who is let in.", tone: "bg-cyan-400/15 text-cyan-300 ring-cyan-300/30" },
 ];
 

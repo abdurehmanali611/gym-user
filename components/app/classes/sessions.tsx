@@ -88,13 +88,13 @@ export function Sessions({
   return (
     <Section
       view={view}
-      title={view.key === "all" ? "Sessions" : view.label}
-      subtitle={!state.data ? "Fetching sessions…" : `${shown.length} ${shown.length === 1 ? "session" : "sessions"}${term ? ` matching “${q.trim()}”` : ""}`}
+      title={view.key === "all" ? "Events" : view.label}
+      subtitle={!state.data ? "Fetching events…" : `${shown.length} ${shown.length === 1 ? "event" : "events"}${term ? ` matching “${q.trim()}”` : ""}`}
       tools={action}
     >
       <div className="mb-5 grid grid-cols-2 gap-3 rounded-2xl border border-primary/20 bg-[linear-gradient(110deg,color-mix(in_oklab,var(--primary)_10%,transparent),color-mix(in_oklab,var(--page,var(--indigo))_10%,transparent))] p-3 sm:p-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <Filter icon={Search} label="Search" className="col-span-2 xl:col-span-1 [&>div]:w-full sm:[&>div]:w-full">
-          <SearchBox label="Search sessions" placeholder="Class, trainer or room" value={q} onChange={setQ} />
+          <SearchBox label="Search events" placeholder="Event, trainer or room" value={q} onChange={setQ} />
         </Filter>
         <Filter icon={ListFilter} label="Show" className="col-span-2 xl:col-span-1">
           <Combobox label="Show classes" className="h-10 w-full" value={when} onChange={(v) => setWhen(v as When)} options={WHEN_OPTIONS} searchPlaceholder="Search…" />
@@ -113,8 +113,8 @@ export function Sessions({
         <Loading />
       ) : shown.length === 0 ? (
         <Empty
-          title={term || view.key !== "all" ? "No session matches" : "No sessions in these dates"}
-          hint={term ? "Try a different class, trainer or room." : view.key !== "all" ? "Pick another filter or widen the dates." : manage ? "Create a class. Weekly classes are under Templates." : "Try widening the dates. Weekly classes are under Templates."}
+          title={term || view.key !== "all" ? "No event matches" : "No events in these dates"}
+          hint={term ? "Try a different event, trainer or room." : view.key !== "all" ? "Pick another filter or widen the dates." : manage ? "Create an event. Weekly classes are under Templates." : "Try widening the dates. Weekly classes are under Templates."}
         />
       ) : (
         <div className={cn("gym-fade-in space-y-6 transition-opacity", state.loading && "opacity-60")}>

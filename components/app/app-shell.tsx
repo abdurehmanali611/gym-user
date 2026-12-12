@@ -17,7 +17,7 @@ import {
   Wallet,
   BarChart3,
   CalendarDays,
-  Megaphone,
+  Megaphone, MessageSquareText,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -56,7 +56,8 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { href: "/cash-out", label: "Cash out", icon: HandCoins, module: "cashbook", action: "edit" },
       { href: "/walk-ins", label: "Walk-ins", icon: Timer, module: "walkins" },
       { href: "/trainers", label: "Trainers", icon: Dumbbell, module: "freelancers" },
-      { href: "/classes", label: "Classes", icon: CalendarDays, module: "classes" },
+      { href: "/classes", label: "Events & Classes", icon: CalendarDays, module: "classes" },
+      { href: "/remarks", label: "Remark", icon: MessageSquareText, module: "remarks" },
       { href: "/announcements", label: "Announcements", icon: Megaphone, module: "announcements" },
     ],
   },

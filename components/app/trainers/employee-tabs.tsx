@@ -188,13 +188,13 @@ export function TrainerPerformance({ held, cancelled, fill, bookings, members, t
     <>
       <div className="grid grid-cols-2 items-start justify-items-center gap-5 sm:grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))]">
         <Ring value={fill} label="Seats filled" note={`${bookings} bookings`} color={GREEN} />
-        <Ring value={percent(held.length, held.length + cancelled)} label="Classes held" note={`${cancelled} cancelled`} color={WARM} />
+        <Ring value={percent(held.length, held.length + cancelled)} label="Events & classes held" note={`${cancelled} cancelled`} color={WARM} />
         {plans !== null && <Ring value={percent(withPlan, members)} label="Have a plan" note={`${withPlan} of ${members} members`} color={GREEN} />}
         {tracked !== null && <Ring value={percent(tracked, members)} label="Progress tracked" note={`${tracked} of ${members} members`} color={WARM} />}
       </div>
 
       <div className="mt-6 grid gap-3 md:grid-cols-[11rem_minmax(0,1fr)]">
-        <Figure label="Bookings per class" value={held.length ? Math.round((bookings / held.length) * 10) / 10 : 0} />
+        <Figure label="Bookings each" value={held.length ? Math.round((bookings / held.length) * 10) / 10 : 0} />
         {popular.length ? (
           <ol className="grid gap-2" aria-label="Most popular classes">
             {popular.map((c, i) => (
@@ -209,7 +209,7 @@ export function TrainerPerformance({ held, cancelled, fill, bookings, members, t
             ))}
           </ol>
         ) : (
-          <Hollow icon={Trophy} title="No classes held yet" hint="Their most popular classes will rank here." />
+          <Hollow icon={Trophy} title="Nothing held yet" hint="Their most popular events and classes will rank here." />
         )}
       </div>
     </>

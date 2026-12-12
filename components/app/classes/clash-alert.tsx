@@ -9,12 +9,12 @@ import { DialogBody, FormError } from "@/components/app/section-kit";
 import { dateTime, timeOnly } from "@/lib/format";
 import type { TrainerClash } from "@/lib/types";
 
-/** A trainer would be in two classes at once: merge them, move the one being saved, or back out. */
+/** A trainer would be in two places at once: merge them, move the one being saved, or back out. */
 export function ClashAlert({ clash, name, days, busy, error, onMerge, onReschedule, onCancel }: { clash: TrainerClash | null; name: string; days: number; busy: boolean; error: string | null; onMerge: () => void; onReschedule: () => void; onCancel: () => void }) {
   return (
     <Dialog open={Boolean(clash)} onOpenChange={(o) => !o && onCancel()}>
       {clash && (
-        <DialogBody icon={TriangleAlert} color="var(--orange)" title="Trainer already booked" description={`“${name}” overlaps ${clash.conflicts.length === 1 ? "a class" : "classes"} with the same trainer. A trainer leads one class at a time.`}>
+        <DialogBody icon={TriangleAlert} color="var(--orange)" title="Trainer already booked" description={`“${name}” overlaps ${clash.conflicts.length === 1 ? "a booking" : "bookings"} of the same trainer. A trainer leads one event or class at a time.`}>
           <ul className="grid max-h-[34dvh] gap-2 overflow-y-auto [scrollbar-width:none]">
             {clash.conflicts.map((c) => (
               <li key={c.id} style={tint("var(--orange)")} className="gym-row rounded-2xl px-4 py-3">

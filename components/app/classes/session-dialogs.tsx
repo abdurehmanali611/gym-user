@@ -11,7 +11,7 @@ import { DatePicker } from "@/components/app/pickers";
 import { TimePicker } from "@/components/app/time-picker";
 import { DialogBody, FormButtons, FormError, PersonAvatar, SearchBox } from "@/components/app/section-kit";
 import { ClashAlert } from "@/components/app/classes/clash-alert";
-import { sessionState, useTrainers } from "@/components/app/classes/shared";
+import { kindOf, sessionState, useTrainers } from "@/components/app/classes/shared";
 import { TrainersPicker } from "@/components/app/classes/trainer-picker";
 import { useAuth } from "@/lib/auth";
 import { useFetch } from "@/hooks/use-fetch";
@@ -55,6 +55,9 @@ export function SessionForm({ session, onClose, onSaved, onDelete }: { session: 
   const [busy, setBusy] = React.useState(false);
   const set = (k: keyof typeof f, v: string) => setF((x) => ({ ...x, [k]: v }));
   const [people, setPeople] = React.useState<number[]>(session?.trainers ?? []);
+  // A new one made here is always an event; only a template makes classes.
+  const noun = session ? kindOf(session) : "event";
+  const Noun = noun === "class" ? "Class" : "Event";
   /** The classes this one runs into, and the next time its trainers are free. */
   const [clash, setClash] = React.useState<TrainerClash | null>(null);
   const [clashError, setClashError] = React.useState<string | null>(null);
@@ -94,7 +97,7 @@ export function SessionForm({ session, onClose, onSaved, onDelete }: { session: 
     setClashError(null);
     try {
       await send(clash.conflicts.map((c) => c.id));
-      done("Classes merged.");
+      done(`${Noun}s merged.`);
     } catch (err) {
       const more = clashOf(err);
       // The wider time runs into further classes: list them all, so merging again takes them in too.
@@ -123,7 +126,7 @@ export function SessionForm({ session, onClose, onSaved, onDelete }: { session: 
     setErrors({});
     setError(null);
     const missing: Record<string, string> = {};
-    if (!f.name.trim()) missing.name = "Enter the class name.";
+    if (!f.name.trim()) missing.name = `Enter the ${noun} name.`;
     if (!f.from) missing.from_date = "Pick the start date.";
     if (!f.to) missing.to_date = "Pick the end date.";
     if (!f.start) missing.start_time = "Pick the start time.";
@@ -137,7 +140,7 @@ export function SessionForm({ session, onClose, onSaved, onDelete }: { session: 
     setMoved(null);
     try {
       const got = await send([]);
-      done(got.saved > 1 ? `Class saved on ${got.saved} days.` : "Session saved.");
+      done(got.saved > 1 ? `${Noun} saved on ${got.saved} days.` : `${Noun} saved.`);
     } catch (err) {
       const found = clashOf(err);
       if (found) {
@@ -157,11 +160,11 @@ export function SessionForm({ session, onClose, onSaved, onDelete }: { session: 
     <DialogBody
       icon={session ? Pencil : Plus}
       color="var(--indigo)"
-      title={session ? "Edit class" : "New class"}
-      description={session ? "Changes apply to every day of this class that has not started yet." : "Held every day from the start date to the end date, at the same time. For one day a week, use a weekly template."}
+      title={session ? `Edit ${noun}` : "New event"}
+      description={session ? `Changes apply to every day of this ${noun} that has not started yet.` : "Held every day from the start date to the end date, at the same time. For one day a week, use a weekly template."}
     >
       <form onSubmit={save} className="grid gap-4">
-        <FormRow label="Class name" htmlFor="ss-name" error={errors.name} required>
+        <FormRow label={`${Noun} name`} htmlFor="ss-name" error={errors.name} required>
           <Input id="ss-name" className={field} placeholder="Morning HIIT" value={f.name} onChange={(e) => set("name", e.target.value)} required />
         </FormRow>
 
@@ -216,10 +219,10 @@ export function SessionForm({ session, onClose, onSaved, onDelete }: { session: 
           </FormRow>
         </div>
         <FormError message={error} />
-        <FormButtons onClose={onClose} busy={busy} label="Save class" />
+        <FormButtons onClose={onClose} busy={busy} label={`Save ${noun}`} />
         {session && onDelete && (
           <Button type="button" variant="ghost" className="gym-press h-10 rounded-xl text-alert hover:bg-alert/10 hover:text-alert" disabled={busy} onClick={onDelete}>
-            <Trash2 /> Delete class
+            <Trash2 /> Delete {noun}
           </Button>
         )}
       </form>
@@ -390,7 +393,7 @@ export function Bookings({ session, manage, author, onChanged }: { session: Clas
           <div className="border-t border-dashed pt-4">
             {!cancelling ? (
               <Button variant="outline" className="gym-press h-10 w-full rounded-xl border-alert/40 text-alert hover:bg-alert/10 hover:text-alert" onClick={() => setCancelling(true)}>
-                <Ban /> Cancel this session
+                <Ban /> Cancel this {kindOf(session)}
               </Button>
             ) : (
               <div className="grid gap-3 rounded-2xl border border-alert/40 bg-alert/10 p-3.5">
@@ -400,10 +403,10 @@ export function Bookings({ session, manage, author, onChanged }: { session: Clas
                 <Input aria-label="Reason for cancelling" className={field} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason (optional)" />
                 <div className="grid grid-cols-2 gap-2">
                   <Button variant="outline" className="gym-press h-11 rounded-xl" onClick={() => setCancelling(false)}>
-                    Keep session
+                    Keep {kindOf(session)}
                   </Button>
                   <Button variant="destructive" className="gym-press h-11 rounded-xl font-semibold" disabled={busy} onClick={() => run(() => api(`/class-sessions/${id}/cancel/`, { method: "POST", body: { reason } }), "Session cancelled.")}>
-                    <Ban /> Cancel session
+                    <Ban /> Cancel {kindOf(session)}
                   </Button>
                 </div>
               </div>

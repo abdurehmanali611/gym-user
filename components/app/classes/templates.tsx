@@ -101,7 +101,7 @@ export function Templates({ view, action, state, canDelete, onEdit }: { view: Vi
         {viewing && <TemplateClasses template={viewing} />}
       </Dialog>
       <Dialog open={Boolean(removing)} onOpenChange={(o) => !o && setRemoving(null)}>
-        <DialogBody icon={Trash2} color="var(--alert)" title="Delete template" description="The weekly template is removed. Classes it already made move to Sessions. This cannot be undone.">
+        <DialogBody icon={Trash2} color="var(--alert)" title="Delete template" description="The weekly template is removed. Classes it already made become events. This cannot be undone.">
           <p className="rounded-2xl border border-alert/30 bg-alert/10 px-4 py-3 font-semibold">
             {removing?.name}
             {removing && (
@@ -215,7 +215,7 @@ function TemplateCard({ t, onOpen, onEdit, onDelete }: { t: ClassTemplate; onOpe
 
 /** Making sessions never double-books anyone: say when a busy trainer was left off. */
 function warnClashes(n: number) {
-  if (n) toast.warning(`${n} session${n === 1 ? " was" : "s were"} created without a trainer who already has a class then.`, { duration: 10000 });
+  if (n) toast.warning(`${n} class${n === 1 ? " was" : "es were"} created without a trainer who was already booked then.`, { duration: 10000 });
 }
 
 export function TemplateForm({ template, onClose, onSaved }: { template: ClassTemplate | null; onClose: () => void; onSaved: () => void }) {

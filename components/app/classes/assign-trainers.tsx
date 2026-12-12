@@ -5,7 +5,7 @@ import { UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { FormRow } from "@/components/app/ui-bits";
 import { DialogBody, FormButtons, FormError } from "@/components/app/section-kit";
-import { useTrainers } from "@/components/app/classes/shared";
+import { kindOf, useTrainers } from "@/components/app/classes/shared";
 import { TrainersPicker } from "@/components/app/classes/trainer-picker";
 import { useAuth } from "@/lib/auth";
 import { api, errMsg } from "@/lib/api";
@@ -28,7 +28,7 @@ export function AssignTrainers({ session, onClose, onSaved }: { session: ClassSe
     setBusy(true);
     try {
       await api(`/class-sessions/${session.id}/assign-trainers/`, { method: "POST", body: { trainers: people } });
-      toast.success(days > 1 ? "Trainers assigned to the whole class." : "Trainers assigned.");
+      toast.success(days > 1 ? `Trainers assigned to the whole ${kindOf(session)}.` : "Trainers assigned.");
       onSaved();
       onClose();
     } catch (err) {

@@ -11,14 +11,14 @@ export const MENU = "var(--page, var(--indigo))";
 export const AREAS: View[] = [
   { key: "people", label: "People", hint: "Members, staff, trainers", icon: UsersRound, color: GREEN },
   { key: "money", label: "Money", hint: "Payments and cash", icon: Wallet, color: MENU },
-  { key: "system", label: "System", hint: "Classes, news, door, branch", icon: Settings2, color: GREEN },
+  { key: "system", label: "System", hint: "Schedule, news, door, branch", icon: Settings2, color: GREEN },
 ];
 
 /** What the list shows while none of the three is picked. */
 export const ALL_AREAS: View = { key: "all", label: "All activity", hint: "Every record", icon: Activity, color: GREEN };
 
 const THINGS: Record<string, string[]> = {
-  people: ["member", "staff", "freelancer", "freelance_client", "owner", "owner_group", "lead", "link", "link_event", "class_booking", "workout_plan", "feedback"],
+  people: ["member", "staff", "freelancer", "freelance_client", "owner", "owner_group", "lead", "link", "link_event", "class_booking", "workout_plan", "feedback", "session_outcome", "review", "trainer_feedback"],
   money: ["payment", "walkin", "expense", "cash_closing", "apex_payment", "bank_account", "instruction"],
 };
 
@@ -34,7 +34,17 @@ const ACTIONS: Record<string, string> = {
   "walkin.deleted": "Walk-in deleted",
   "instruction.created": "Payment plan set",
   "instruction.updated": "Payment plan changed",
-  "class_session.attendance": "Class attendance marked",
+  "class_session.attendance": "Attendance marked",
+  "class_session.created": "Event created",
+  "class_session.updated": "Event updated",
+  "class_session.merged": "Events merged",
+  "class_session.deleted": "Event or class deleted",
+  "class_session.cancelled": "Event or class cancelled",
+  "class_session.trainers_assigned": "Trainers assigned",
+  "session_outcome.marked": "Outcome marked",
+  "review.accepted": "Trainer's work accepted",
+  "review.sent_back": "Trainer's work sent back",
+  "trainer_feedback.created": "Feedback to trainer",
   "link_event.dead_lettered": "Trainer system update not delivered",
   "link.reconciled": "Trainer system link checked",
   "freelance_client.synced": "Trainer's client synced",
@@ -53,7 +63,7 @@ const ACTIONS: Record<string, string> = {
 
 export const actionLabel = (a: string) => ACTIONS[a] ?? titleCase(a);
 
-const ENTITIES: Record<string, string> = { walkin: "Walk-in", user: "Staff account", freelancer: "Freelance trainer" };
+const ENTITIES: Record<string, string> = { walkin: "Walk-in", class_session: "Event or class", user: "Staff account", freelancer: "Freelance trainer" };
 
 export const entityLabel = (r: AuditRow) => (r.entity ? `${ENTITIES[r.entity] ?? titleCase(r.entity)}${r.entity_id ? ` #${r.entity_id}` : ""}` : "");
 

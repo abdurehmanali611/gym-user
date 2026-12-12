@@ -10,6 +10,7 @@ import { DialogBody, FormError } from "@/components/app/section-kit";
 import { api, errMsg } from "@/lib/api";
 import { date, dateTime, timeOnly } from "@/lib/format";
 import type { ClassSession } from "@/lib/types";
+import { kindOf } from "@/components/app/classes/shared";
 
 /** Confirm deleting a class: one day of it, or every day still to come. */
 export function DeleteSession({ session, onClose, onDeleted }: { session: ClassSession | null; onClose: () => void; onDeleted: () => void }) {
@@ -22,7 +23,7 @@ export function DeleteSession({ session, onClose, onDeleted }: { session: ClassS
     setError(null);
     try {
       await api(`/class-sessions/${session.id}/${whole ? "?scope=run" : ""}`, { method: "DELETE" });
-      toast.success(whole ? "Class deleted." : "Session deleted.");
+      toast.success(whole ? `All ${noun} days deleted.` : `${noun === "class" ? "Class" : "Event"} deleted.`);
       onDeleted();
       onClose();
     } catch (e) {
@@ -32,6 +33,7 @@ export function DeleteSession({ session, onClose, onDeleted }: { session: ClassS
     }
   }
 
+  const noun = session ? kindOf(session) : "event";
   const run = session?.run && session.run.days > 1 ? session.run : null;
 
   return (
@@ -44,7 +46,7 @@ export function DeleteSession({ session, onClose, onDeleted }: { session: ClassS
       }}
     >
       {session && (
-        <DialogBody icon={Trash2} color="var(--alert)" title="Delete class" description="This cannot be undone. Bookings and attendance of what you delete go too, and members booked on a coming day are told.">
+        <DialogBody icon={Trash2} color="var(--alert)" title={`Delete ${noun}`} description="This cannot be undone. Bookings and attendance of what you delete go too, and members booked on a coming day are told.">
           <p className="break-words rounded-2xl border border-alert/30 bg-alert/10 px-4 py-3 font-semibold">
             {session.name}
             <span className="block text-xs font-normal tabular-nums text-muted-foreground">

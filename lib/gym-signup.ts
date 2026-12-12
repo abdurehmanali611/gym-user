@@ -38,7 +38,7 @@ export const PAY_METHODS: { key: PayMethod; label: string; short: string; refLab
 export const GYM_MODULES: { key: string; label: string; description: string; required?: boolean }[] = [
   { key: "memberships", label: "Memberships", description: "Members and plans. Always on.", required: true },
   { key: "access_control", label: "Access control", description: "Door, fingerprint and face." },
-  { key: "classes", label: "Classes", description: "Timetable and bookings." },
+  { key: "classes", label: "Events & classes", description: "Timetable and bookings." },
   { key: "payments", label: "Payments", description: "Requests, walk-ins, cash." },
   { key: "inventory", label: "Inventory", description: "Products and stock." },
   { key: "hr", label: "HR", description: "Staff records and payroll." },

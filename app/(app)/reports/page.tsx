@@ -52,7 +52,7 @@ const SECTIONS: Record<string, { label: string; hint: string; icon: LucideIcon; 
   payments: { label: "Payments", hint: "Collections, dues and approvals", icon: Wallet, color: BLUE },
   "walk-ins": { label: "Walk-ins", hint: "Day visitors and their fees", icon: Timer, color: GREEN },
   attendance: { label: "Attendance", hint: "Every scan at the door", icon: DoorOpen, color: BLUE },
-  classes: { label: "Classes", hint: "Sessions, seats and bookings", icon: CalendarDays, color: GREEN },
+  classes: { label: "Events & classes", hint: "Schedule, seats and bookings", icon: CalendarDays, color: GREEN },
   cashbook: { label: "Revenue & expenses", hint: "Daily revenue and spending", icon: Banknote, color: BLUE },
   plans: { label: "Plans", hint: "What members buy", icon: LayoutList, color: GREEN },
   staff: { label: "Staff", hint: "Who did what", icon: UserCog, color: BLUE },

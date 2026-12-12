@@ -236,7 +236,7 @@ export function StaffSettings({ view, action, list, roles, limit, editing, setEd
             <span className="block font-mono text-xs font-normal text-muted-foreground">@{deleting?.username}</span>
           </p>
           <p className="text-sm text-muted-foreground">
-            {deleting?.role === "employee_trainer" ? "Their clients and classes are left without a trainer. Plans and progress they wrote stay, without their name." : "Payments and other records they handled stay, without their name."}
+            {deleting?.role === "employee_trainer" ? "Their clients, events and classes are left without a trainer. Plans and progress they wrote stay, without their name." : "Payments and other records they handled stay, without their name."}
           </p>
           <div className="grid grid-cols-2 gap-2">
             <Button type="button" variant="outline" className="gym-press h-11 rounded-xl" onClick={() => setDeleting(null)}>

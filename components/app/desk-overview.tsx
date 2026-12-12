@@ -187,7 +187,7 @@ export function DeskOverview() {
             parts={[
               { label: "Joined today", value: figure(members, joinedToday) },
               ...(seeDoor ? [{ label: "Entries today", value: figure(scans, let_in) }] : []),
-              ...(seeClasses ? [{ label: "Classes today", value: figure(classes, sessions.length) }] : []),
+              ...(seeClasses ? [{ label: "On today", value: figure(classes, sessions.length) }] : []),
             ]}
           />
         )}
@@ -361,8 +361,8 @@ export function DeskOverview() {
         )}
 
         {seeClasses && (
-          <Card title="Today's classes" icon={CalendarDays} color="var(--indigo)" note="Still to finish" className="xl:col-span-2">
-            <Listing state={classes} rows={coming} icon={CalendarDays} empty="No more classes today." href="/classes" more="Open classes">
+          <Card title="Today's schedule" icon={CalendarDays} color="var(--indigo)" note="Still to finish" className="xl:col-span-2">
+            <Listing state={classes} rows={coming} icon={CalendarDays} empty="Nothing more on today." href="/classes" more="Open events and classes">
               {(s) => <Row key={s.id} color={s.seats_left > 0 ? "var(--indigo)" : "var(--orange)"} href="/classes" lead={<Dot icon={CalendarDays} />} title={s.name} detail={[s.trainer_name ?? "No trainer", s.room].filter(Boolean).join(" · ")} value={timeOnly(s.starts_at)} note={`${s.booked_count}/${s.capacity} booked`} />}
             </Listing>
           </Card>

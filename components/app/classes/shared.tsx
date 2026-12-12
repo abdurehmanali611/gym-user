@@ -9,6 +9,9 @@ export function useTrainers(enabled: boolean): TrainerOption[] {
   return Array.isArray(t.data) ? t.data : (t.data?.results ?? []);
 }
 
+/** What a session is called: a template makes classes, one scheduled on its own is an event. */
+export const kindOf = (s: { template: number | null }) => (s.template ? "class" : "event");
+
 /** Where a session stands, with the colour and words it wears. */
 export function sessionState(s: ClassSession, now = Date.now()) {
   if (s.status === "cancelled") return { key: "cancelled", label: "Cancelled", color: "var(--alert)" } as const;

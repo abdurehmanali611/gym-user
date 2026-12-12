@@ -17,18 +17,18 @@ import { useAuth } from "@/lib/auth";
 import { useAll } from "@/hooks/use-fetch";
 import type { ClassSession, ClassTemplate } from "@/lib/types";
 
-// The cards take turns between green and the colour of the Classes menu button.
+// The cards take turns between green and the colour of this page's menu button.
 const GREEN = "var(--primary)";
 const MENU = "var(--page, var(--indigo))";
 
 const VIEWS: View[] = [
-  { key: "sessions", label: "Sessions", hint: "In these dates", icon: CalendarDays, color: GREEN },
+  { key: "sessions", label: "Events", hint: "In these dates", icon: CalendarDays, color: GREEN },
   { key: "templates", label: "Templates", hint: "Repeat weekly", icon: Repeat, color: MENU },
 ];
 
 /** The ways to narrow the session list, shown inside the Sessions card. */
 const STATES: View[] = [
-  { key: "all", label: "All sessions", hint: "In these dates", icon: CalendarDays, color: GREEN },
+  { key: "all", label: "All events", hint: "In these dates", icon: CalendarDays, color: GREEN },
   { key: "open", label: "Open seats", hint: "Can be booked", icon: DoorOpen, color: MENU },
   { key: "full", label: "Full", hint: "Waitlist only", icon: UsersRound, color: GREEN },
   { key: "cancelled", label: "Cancelled", hint: "Called off", icon: Ban, color: MENU },
@@ -67,7 +67,7 @@ function Classes() {
 
   return (
     <>
-      <h1 className="sr-only">Classes</h1>
+      <h1 className="sr-only">Events and classes</h1>
       <div className="grid gap-3 sm:gap-4 lg:grid-cols-2">
         {VIEWS.map((v) => (
           <ClassTile
@@ -109,7 +109,7 @@ function Classes() {
         <Sessions view={{ ...state, color: GREEN }} action={
           manage && (
             <Button className="gym-press h-11 rounded-xl px-5 font-semibold shadow-[0_14px_28px_-14px_var(--primary)]" onClick={() => setSession("new")}>
-              <Plus /> New class
+              <Plus /> New event
             </Button>
           )
         } state={sessions} rows={inView(state.key)} range={range} setRange={setRange} when={when} setWhen={(w) => {
