@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CalendarCheck, CalendarDays, Check, CircleCheck, CircleX, ClipboardCheck, Eye, FileText, Hourglass, MapPin, MessageSquareText, Plus, Send, TrendingUp, Undo2 } from "lucide-react";
+import { CalendarCheck, CalendarDays, Check, CircleCheck, CircleX, ClipboardCheck, Eye, FileText, Hourglass, MapPin, MessageSquareText, Plus, Send, TrendingUp, Undo2, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -143,19 +143,15 @@ export function ReceptionRemarks() {
 
 function OutcomeList({ view, data, state, children }: { view: View; data: ReturnType<typeof useFetch<Outcomes>>; state: string; children: React.ReactNode }) {
   const [asking, setAsking] = React.useState<OutcomeRow | null>(null);
-  const [busy, setBusy] = React.useState<number | null>(null);
+  const [confirming, setConfirming] = React.useState<OutcomeRow | null>(null);
   const rows = (data.data?.results ?? []).filter((r) => !state || (state === "pending" ? !r.outcome : r.outcome?.done === (state === "done")));
 
   async function done(r: OutcomeRow) {
-    setBusy(r.session);
     try {
       await api(`/remarks/outcomes/${r.session}/`, { method: "PUT", body: { done: true } });
       toast.success("Marked done.");
-      data.reload();
-    } catch (e) {
-      toast.error(errMsg(e));
     } finally {
-      setBusy(null);
+      data.reload(); // also when someone else marked it first
     }
   }
 
@@ -196,26 +192,45 @@ function OutcomeList({ view, data, state, children }: { view: View; data: Return
                   )}
                 </div>
                 {o && !o.done && <p className={cn(PANEL, "break-words text-sm")}>{o.reason}</p>}
-                <div className="mt-auto grid grid-cols-2 gap-2">
-                  <Button size="sm" variant={o?.done ? "default" : "outline"} className="gym-press h-10 rounded-xl font-semibold" aria-label={`Mark ${r.name} done`} disabled={busy === r.session || o?.done === true} onClick={() => done(r)}>
-                    <Check /> Done
-                  </Button>
-                  <Button size="sm" variant="outline" className="gym-press h-10 rounded-xl border-alert/40 text-alert hover:bg-alert/10 hover:text-alert" aria-label={`Mark ${r.name} not done`} onClick={() => setAsking(r)}>
-                    <CircleX /> Not done
-                  </Button>
-                </div>
+                {/* An outcome is final, so only an unmarked one has buttons. */}
+                {o ? (
+                  <p className="mt-auto text-xs text-muted-foreground">
+                    Marked {dateTime(o.marked_at)}
+                    {o.marked_by_name ? ` by ${o.marked_by_name}` : ""}
+                  </p>
+                ) : (
+                  <div className="mt-auto grid grid-cols-2 gap-2">
+                    <Button size="sm" variant="outline" className="gym-press h-10 rounded-xl font-semibold" aria-label={`Mark ${r.name} done`} onClick={() => setConfirming(r)}>
+                      <Check /> Done
+                    </Button>
+                    <Button size="sm" variant="outline" className="gym-press h-10 rounded-xl border-alert/40 text-alert hover:bg-alert/10 hover:text-alert" aria-label={`Mark ${r.name} not done`} onClick={() => setAsking(r)}>
+                      <CircleX /> Not done
+                    </Button>
+                  </div>
+                )}
               </PersonCard>
             );
           })}
         </ul>
       )}
+      <Dialog open={Boolean(confirming)} onOpenChange={(open) => !open && setConfirming(null)}>
+        {confirming && (
+          <ConfirmDialog
+            icon={CircleCheck}
+            title="Mark as done?"
+            description={`${confirming.name} · ${dateTime(confirming.starts_at)}. This cannot be changed afterwards.`}
+            label="Mark done"
+            onClose={() => setConfirming(null)}
+            send={() => done(confirming)}
+          />
+        )}
+      </Dialog>
       <Dialog open={Boolean(asking)} onOpenChange={(open) => !open && setAsking(null)}>
         {asking && (
           <ReasonDialog
             title="Not done"
             description={`${asking.name} · ${dateTime(asking.starts_at)}`}
             field="Reason"
-            start={asking.outcome?.reason ?? ""}
             label="Save"
             onClose={() => setAsking(null)}
             send={async (reason) => {
@@ -230,9 +245,35 @@ function OutcomeList({ view, data, state, children }: { view: View; data: Return
   );
 }
 
+/** Asks once more before something that cannot be undone. */
+function ConfirmDialog({ icon, title, description, label, onClose, send }: { icon: LucideIcon; title: string; description: string; label: string; onClose: () => void; send: () => Promise<void> }) {
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      await send();
+      onClose();
+    } catch (err) {
+      setError(errMsg(err));
+      setBusy(false);
+    }
+  }
+  return (
+    <DialogBody icon={icon} color={GREEN} title={title} description={description}>
+      <form onSubmit={submit} className="grid gap-4">
+        <FormError message={error} />
+        <FormButtons onClose={onClose} busy={busy} label={label} />
+      </form>
+    </DialogBody>
+  );
+}
+
 /** One required piece of text, sent on. */
-function ReasonDialog({ title, description, field, start = "", label, onClose, send }: { title: string; description: string; field: string; start?: string; label: string; onClose: () => void; send: (text: string) => Promise<void> }) {
-  const [text, setText] = React.useState(start);
+function ReasonDialog({ title, description, field, label, onClose, send }: { title: string; description: string; field: string; label: string; onClose: () => void; send: (text: string) => Promise<void> }) {
+  const [text, setText] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   async function submit(e: React.FormEvent) {
@@ -305,19 +346,15 @@ function Entry({ r }: { r: ReviewRow }) {
 function ReviewList({ view, data, setPage, onDecided, children }: { view: View; data: ReturnType<typeof useFetch<Reviews>>; setPage: (p: number) => void; onDecided: () => void; children: React.ReactNode }) {
   const [viewing, setViewing] = React.useState<ReviewRow | null>(null);
   const [sending, setSending] = React.useState<ReviewRow | null>(null);
-  const [busy, setBusy] = React.useState<number | null>(null);
+  const [confirming, setConfirming] = React.useState<ReviewRow | null>(null);
   const rows = data.data?.results ?? [];
 
   async function accept(r: ReviewRow) {
-    setBusy(r.id);
     try {
       await api(`/remarks/reviews/${r.kind}/${r.id}/`, { method: "POST", body: { decision: "accepted" } });
       toast.success("Accepted.");
-      onDecided();
-    } catch (e) {
-      toast.error(errMsg(e));
     } finally {
-      setBusy(null);
+      onDecided(); // also when someone else decided it first
     }
   }
 
@@ -353,12 +390,17 @@ function ReviewList({ view, data, setPage, onDecided, children }: { view: View; 
                   <Button size="sm" variant="outline" className="gym-press h-10 flex-1 rounded-xl" aria-label={`View ${r.title}`} onClick={() => setViewing(r)}>
                     <Eye /> View
                   </Button>
-                  <Button size="sm" className="gym-press h-10 flex-1 rounded-xl font-semibold" disabled={busy === r.id || r.status === "accepted"} onClick={() => accept(r)}>
-                    <Check /> Accept
-                  </Button>
-                  <Button size="sm" variant="outline" className="gym-press h-10 flex-1 rounded-xl border-alert/40 text-alert hover:bg-alert/10 hover:text-alert" onClick={() => setSending(r)}>
-                    <Undo2 /> Send back
-                  </Button>
+                  {/* A decision is final; the trainer's next edit brings the entry back as pending. */}
+                  {r.status === "pending" && (
+                    <>
+                      <Button size="sm" className="gym-press h-10 flex-1 rounded-xl font-semibold" onClick={() => setConfirming(r)}>
+                        <Check /> Accept
+                      </Button>
+                      <Button size="sm" variant="outline" className="gym-press h-10 flex-1 rounded-xl border-alert/40 text-alert hover:bg-alert/10 hover:text-alert" onClick={() => setSending(r)}>
+                        <Undo2 /> Send back
+                      </Button>
+                    </>
+                  )}
                 </div>
               </PersonCard>
             ))}
@@ -368,6 +410,18 @@ function ReviewList({ view, data, setPage, onDecided, children }: { view: View; 
       )}
       <Dialog open={Boolean(viewing)} onOpenChange={(open) => !open && setViewing(null)}>
         {viewing && <Entry r={viewing} />}
+      </Dialog>
+      <Dialog open={Boolean(confirming)} onOpenChange={(open) => !open && setConfirming(null)}>
+        {confirming && (
+          <ConfirmDialog
+            icon={ClipboardCheck}
+            title="Accept this work?"
+            description={`${confirming.title} by ${confirming.trainer_name}. It stays accepted unless the trainer changes it.`}
+            label="Accept"
+            onClose={() => setConfirming(null)}
+            send={() => accept(confirming)}
+          />
+        )}
       </Dialog>
       <Dialog open={Boolean(sending)} onOpenChange={(open) => !open && setSending(null)}>
         {sending && (
