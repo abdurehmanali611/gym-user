@@ -9,7 +9,6 @@ import { isValidPhoneNumber, PhoneField } from "@/components/app/phone-field";
 import { FormRow } from "@/components/app/ui-bits";
 import { api, ApiError, type Page } from "@/lib/api";
 import { DESK_METHODS } from "@/lib/pay-methods";
-import { hoursLabel } from "@/components/app/plans/plan-form";
 import { money } from "@/lib/format";
 import type { Plan, WalkIn } from "@/lib/types";
 import { cn } from "@/lib/utils";

@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { tint } from "@/components/app/chart-bits";
 import { Filter, FILTER_BAR } from "@/components/app/door/shared";
 import { Combobox } from "@/components/app/pickers";
 import { FormPart, FormShell, WithIcon } from "@/components/app/form-kit";

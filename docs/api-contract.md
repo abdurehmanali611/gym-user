@@ -69,7 +69,7 @@ Staff (`mgr` full, `rec` view/create/edit, `trn` view/edit and only their own se
 - Employee trainer: `GET /trainer/schedule/?from=&to=` (own sessions, default next 14 days; same row shape as sessions).
 
 Member (gym-client). `{id}` is the **session** id:
-- `GET /me/classes/?from=&to=` upcoming scheduled sessions (default 14 days): `{id,name,description,trainer_name,starts_at,ends_at,capacity,room,cancel_cutoff_minutes,status,seats_left,my_booking:{id,status,waitlist_position}|null}`.
+- `GET /me/classes/?from=&to=` upcoming scheduled sessions (default 14 days): `{id,name,description,trainer_name,starts_at,ends_at,capacity,room,cancel_cutoff_minutes,status,seats_left,my_booking:{id,status,waitlist_position}|null,template:id|null,kind:"event"|"class"}`.
 - `POST /me/classes/{id}/book/` returns 201 `{booking:{id,status:"booked|waitlist"}, session}`. `POST /me/classes/{id}/cancel/` returns `{session}`. `GET /me/bookings/?upcoming=1` rows `{id,status:"booked|waitlist|cancelled|attended",session,created_at}`.
 - Error `code`s: `member_not_active` 403, `no_payment_plan` 403, `payment_overdue` 403 (blocked members cannot book; ask and grace phases can), `already_booked` 409, `session_cancelled` 409, `session_started` 409, `cancel_cutoff` 409 (members only, for a confirmed seat; a waitlisted member can always leave), `not_cancellable` 409. One booking per member per session; a cancelled booking is reused on re-book. When a booked member cancels, the oldest waitlisted member is promoted and notified.
 
