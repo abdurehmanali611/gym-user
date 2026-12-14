@@ -10,8 +10,8 @@ import { api } from "@/lib/api";
 import { feeName, type RenewalState, type Transfer } from "@/lib/renewal";
 import { cn } from "@/lib/utils";
 
-/** In the manager's top bar from ten days before the yearly fee falls due, or seven before a free trial ends;
- *  absent the rest of the year. */
+/** In the manager's top bar from thirty days before a fee falls due (and through its grace days), or seven
+ *  before a free trial ends; absent the rest of the year. */
 export function RenewalButton() {
   const [state, setState] = React.useState<RenewalState | null>(null);
   const [open, setOpen] = React.useState(false);
@@ -52,15 +52,15 @@ export function RenewalButton() {
         {!waiting && <span aria-hidden className={cn("absolute inset-0 rounded-xl ring-2 motion-safe:animate-ping [animation-duration:2s]", urgent ? "ring-alert/45" : "ring-money/45")} />}
         <CreditCard />
         <span aria-hidden className={cn("absolute -right-1.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-bold text-background ring-2 ring-background", waiting ? "bg-info" : urgent ? "bg-alert" : "bg-money")}>
-          {waiting ? <Clock3 className="size-3!" /> : `${Math.max(0, state.days_left ?? 0)}d`}
+          {waiting ? <Clock3 className="size-3!" /> : (state.days_left ?? 0) < 0 ? "!" : `${state.days_left ?? 0}d`}
         </span>
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[calc(100dvh-1.5rem)] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="font-display text-2xl uppercase">{state.trial ? "Free trial ending" : "Yearly subscription"}</DialogTitle>
+            <DialogTitle className="font-display text-2xl uppercase">{state.trial ? "Free trial ending" : fee === "setup fee" ? "Setup fee" : "Yearly subscription"}</DialogTitle>
             <DialogDescription>
-              {state.tenant_name}: if the {fee} {fee.endsWith("s") ? "are" : "is"} not paid {state.trial ? "before the trial ends" : "by the deadline"}, nobody in the branch can sign in.
+              {state.tenant_name}: if the {fee} {fee.endsWith("s") ? "are" : "is"} not paid {state.trial ? "before the trial ends" : "by the end of the grace period"}, nobody in the branch can sign in.
             </DialogDescription>
           </DialogHeader>
           <RenewalForm state={state} onSubmit={send} />

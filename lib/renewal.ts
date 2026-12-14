@@ -1,5 +1,5 @@
-// What the branch manager pays Apex: from the top bar in the last ten days of the yearly fee (seven of a free
-// trial), or from /renew once the branch is locked and sign-in is refused.
+// What the branch manager pays Apex: from the top bar in the last thirty days before a fee is due (seven before a
+// free trial ends) and in the grace days after it, or from /renew once the branch is locked and sign-in is refused.
 import type { PayMethod } from "@/lib/gym-signup";
 
 export type RenewalState = {
@@ -9,6 +9,8 @@ export type RenewalState = {
   show: boolean;
   days_left: number | null;
   due_date: string | null;
+  /** The first day the branch is locked if nothing is paid. */
+  lock_date?: string | null;
   amount: string;
   items: { id: number; kind: "setup" | "yearly"; amount: string; status: string; period_start: string | null; period_end: string | null }[];
   pending: { method: string; reference: string; amount: string; submitted_at: string } | null;

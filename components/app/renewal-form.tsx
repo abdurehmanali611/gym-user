@@ -18,7 +18,8 @@ const methodName = (key: string) => PAY_METHODS.find((m) => m.key === key)?.labe
 
 export function countdown(state: RenewalState) {
   const left = state.days_left ?? 0;
-  if (state.locked || left < 0) return state.trial ? "Trial ended" : "Overdue";
+  if (state.locked) return state.trial ? "Trial ended" : "Branch locked";
+  if (left < 0) return state.lock_date ? `Overdue: locks on ${date(state.lock_date)}` : "Overdue";
   if (left === 0) return state.trial ? "Trial ends today" : "Due today";
   return `${left} ${left === 1 ? "day" : "days"} ${state.trial ? "of free trial left" : "left"}`;
 }
@@ -61,8 +62,14 @@ export function RenewalForm({ state, onSubmit }: { state: RenewalState; onSubmit
             <CalendarClock className="size-3.5" /> {countdown(state)}
           </p>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            {state.trial ? (state.locked ? "The free trial ended on " : "Pay before the free trial ends on ") : "Pay by "}
+            {state.trial ? (state.locked ? "The free trial ended on " : "Pay before the free trial ends on ") : (state.days_left ?? 0) < 0 ? "Was due on " : "Pay by "}
             <b className="text-foreground">{date(state.due_date)}</b>.
+            {!state.trial && !state.locked && state.lock_date && (
+              <>
+                {" "}
+                The branch stays open until <b className="text-foreground">{date(state.lock_date)}</b>, then locks if unpaid.
+              </>
+            )}
             {yearly?.period_start && ` Subscription ${date(yearly.period_start)} – ${date(yearly.period_end)}.`}
           </p>
           {state.items.length > 1 && (
